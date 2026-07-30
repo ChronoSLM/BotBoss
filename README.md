@@ -1,42 +1,70 @@
-# BotBoss (Devboss)
+<p align="center">
+  <img src="./docs/readme/hero.svg" alt="BotBoss — local multi-agent development orchestration" width="100%">
+</p>
 
-BotBoss (precedentemente Devboss) è un **orchestratore locale e Multi-Agente** per lavori di sviluppo assistiti dall'Intelligenza Artificiale. 
+<p align="center">
+  Turn one development task into a supervised multi-agent run — planned, implemented, tested, reviewed, and observable from your terminal, browser, or phone.
+</p>
 
-Lavora su repository Git nel tuo workspace, crea branch dedicati e sfrutta una rete di agenti (Planner, Implementer ReAct, Reviewer, Tester) per completare il task in autonomia. Può essere controllato via:
-- **Web Dashboard HTML (Live Terminal Streaming)**
-- **Telegram Bot** (per gestirlo da smartphone)
-- **Command Line Interface (CLI)**
+<p align="center">
+  <a href="https://www.python.org/"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white"></a>
+  <a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-dashboard-009688?logo=fastapi&logoColor=white"></a>
+  <a href="https://core.telegram.org/bots/api"><img alt="Telegram" src="https://img.shields.io/badge/Telegram-control-26A5E4?logo=telegram&logoColor=white"></a>
+  <a href="https://www.docker.com/"><img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white"></a>
+</p>
 
-## Installazione
+## Your coding agents need a control plane
 
-```powershell
-python -m pip install -e .
+BotBoss — internally still exposed through the `devboss` CLI — is a local orchestrator for AI-assisted software development. It coordinates specialized agents, gives them constrained tools, records what happened, and keeps a human approval boundary around consequential work.
+
+It is designed for developers who want more than a single opaque prompt: a visible workflow with planning, implementation, review, testing, memory, and safety controls.
+
+### One task, a complete delivery loop
+
+- **Planner agent** breaks broad goals into smaller, inspectable steps.
+- **ReAct implementer** explores the repository and iterates with real file and shell tools.
+- **Reviewer and tester agents** challenge the implementation and request corrections.
+- **Configurable model routing** supports local Ollama models and external LLM providers through LiteLLM.
+- **Long-term memory and RAG** recover useful project context and repeated lessons.
+- **Live web dashboard** streams terminal activity and exposes project controls.
+- **Telegram control surface** lets you approve, monitor, inspect, and stop runs from a phone.
+- **Artifacts and reports** preserve prompts, checks, diffs, reviews, and outcomes.
+
+## Orchestration model
+
+```mermaid
+flowchart LR
+    USER["Task"] --> PLAN["Planner"]
+    PLAN --> APPROVAL{"Human approval"}
+    APPROVAL -->|Approved| IMPL["ReAct implementer"]
+    IMPL --> CHECKS["Project checks"]
+    CHECKS --> REVIEW["Reviewer"]
+    REVIEW -->|Fix required| IMPL
+    REVIEW -->|Accepted| REPORT["Report + artifacts"]
+    MEMORY[("Memory + lessons")] --> PLAN
+    MEMORY --> IMPL
+    REPORT --> MEMORY
 ```
 
-Verifica che la CLI risponda:
+## Control it your way
+
+| Surface | Best for |
+|---|---|
+| CLI | Direct local runs and diagnostics |
+| Web dashboard | Project selection, live output, and visual supervision |
+| Telegram bot | Remote approval, status, diffs, reports, and emergency stop |
+
+## Install
 
 ```powershell
+git clone https://github.com/ChronoSLM/BotBoss.git
+cd BotBoss
+python -m pip install -e .
 devboss version
 devboss doctor
 ```
 
-## Architettura Multi-Agente
-- **PlannerAgent**: Scompone task complessi in sub-task più piccoli (V4).
-- **ImplementerAgent (ReAct)**: Agente iterativo equipaggiato con veri tool (`read_file`, `write_file`, `list_dir`, `run_bash`). Esplora la repository, comprende il codice e applica le patch in loop finché non ha terminato (V6).
-- **TesterAgent & ReviewerAgent**: Controllano il codice generato (anche tramite check configurabili, es. `npm run test`) e chiedono iterazioni se trovano errori.
-
-## Funzionalità Principali
-- **Dashboard Web & Live Terminal (V7)**: Esegui `devboss server` e apri il browser. Avrai una chat interattiva per dialogare con BotBoss, vedere la lista dei progetti e persino osservare il **Terminale Live** quando l'agente esegue comandi Bash!
-- **Auto-Scaffolding (V5)**: Se chiedi un progetto che non esiste, BotBoss lo crea da zero nel tuo workspace.
-- **RAG & Memoria (V2)**: Il bot accumula memoria a lungo termine dei tuoi progetti, usando ChromaDB per recuperare pattern precedenti e non commettere due volte gli stessi errori.
-- **Bot Telegram**: Chatbot integrato per supervisionare il codice dal telefono.
-
-## Configurazione
-
-Copia `config.example.yaml` in `config.yaml` e modifica solo la copia locale.
-Non mettere token reali nel file di esempio.
-
-I campi piu importanti sono:
+Copy `config.example.yaml` to `config.yaml` and customize only the local copy.
 
 ```yaml
 workspace:
@@ -45,57 +73,41 @@ workspace:
 
 llm:
   enabled: true
-  use_local_agent: true  # Usa il nuovo ImplementerAgent ReAct invece di chiamare comandi esterni
+  use_local_agent: true
   planner_model: "gpt-4o"
 
 checks:
   commands:
     - "npm run lint"
     - "npm run build"
-
-telegram:
-  enabled: false
-  bot_token_env: "DEVBOSS_TELEGRAM_BOT_TOKEN"
-  allowed_chat_ids: []
-  allow_first_chat_auth: false
 ```
 
-## Dashboard Web
+## Run from the CLI
 
-Per avviare la bellissima UI web con streaming WebSocket e terminale integrato (V7):
+```powershell
+devboss run "fix the login flow" --repo C:\path\to\workspace\MyRepo
+devboss status --repo C:\path\to\workspace\MyRepo
+devboss check --repo C:\path\to\workspace\MyRepo
+```
+
+## Launch the web dashboard
+
 ```powershell
 python -m devboss.server
 ```
-Apri il browser all'indirizzo che compare nella console.
 
-## Uso CLI
+Open the local address printed in the console to access the dashboard and live terminal stream.
 
-Esegui un task su una repo:
+## Supervise from Telegram
 
-```powershell
-devboss run "sistema il login" --repo C:\path\to\workspace\MiaRepo
-```
-
-Controlla una repo senza modificare codice:
+Store the bot token in a local environment variable:
 
 ```powershell
-devboss status --repo C:\path\to\workspace\MiaRepo
-devboss check --repo C:\path\to\workspace\MiaRepo
-```
-
-Se `workspace.root_dir` e configurato, puoi passare anche un path relativo alla
-workspace.
-
-## Uso Telegram
-
-Imposta il token del bot in una variabile d'ambiente locale:
-
-```powershell
-$env:DEVBOSS_TELEGRAM_BOT_TOKEN="123456:telegram-token"
+$env:DEVBOSS_TELEGRAM_BOT_TOKEN="your-telegram-bot-token"
 devboss telegram
 ```
 
-Configurazione consigliata:
+Recommended configuration:
 
 ```yaml
 telegram:
@@ -107,54 +119,38 @@ telegram:
   require_approval_for_run: true
 ```
 
-Per scoprire il tuo `chat_id` durante il setup puoi abilitare temporaneamente:
-
-```yaml
-telegram:
-  allowed_chat_ids: []
-  allow_first_chat_auth: true
-```
-
-Poi avvia `devboss telegram`, scrivi al bot e copia il `chat_id` stampato in
-console dentro `allowed_chat_ids`. Dopo il setup rimetti
-`allow_first_chat_auth: false`.
-
-Comandi Telegram principali:
+Main commands:
 
 ```text
-/projects - scegli una repo
-/run <task> - prepara un lavoro
-/approve - avvia il task preparato
-/cancel - annulla il task in attesa
-/status - mostra stato progetto o run attivo
-/check - esegue i controlli configurati
-/diff - mostra file modificati e mini diff redatto
-/report - mostra l'ultimo report
-/stop - ferma il bot Telegram
+/projects       choose a repository
+/run <task>     prepare a run
+/approve        approve the pending run
+/cancel         cancel it
+/status         inspect project or run state
+/check          execute configured checks
+/diff           receive a redacted mini diff
+/report         retrieve the latest report
+/stop           stop the bot
 ```
 
-## Safety
+## Safety is part of the product
 
-Devboss e pensato per uso supervisionato:
+> [!IMPORTANT]
+> BotBoss can modify files and execute configured tools. Use it on dedicated branches, inspect the diff, and keep human approval enabled.
 
-- blocca l'esecuzione se la repo non e Git;
-- blocca l'esecuzione se la repo ha modifiche non committate;
-- crea un branch `devboss/<task>`;
-- ferma il run se vengono toccati path protetti come `.env`, `secrets`,
-  `credentials`, `node_modules` o `.git`;
-- blocca comandi configurati che contengono stringhe vietate come `rm -rf`,
-  `git reset --hard`, deploy o publish;
-- passa il prompt a Codex via stdin, non sulla command line;
-- conserva prompt, diff, check e review negli artifact locali;
-- redige token e righe sensibili prima di salvare report, memoria o messaggi
-  Telegram.
+The orchestrator:
 
-Importante: Antigravity resta uno strumento che puo modificare file. Usa
-Devboss su branch dedicati, controlla il diff e fai commit solo dopo review.
+- refuses non-Git repositories and dirty working trees;
+- creates a dedicated `devboss/<task>` branch;
+- protects paths such as `.env`, credentials, secrets, dependencies, and `.git`;
+- blocks configured destructive, deployment, and publishing commands;
+- sends Codex prompts through stdin instead of command-line arguments;
+- redacts sensitive lines before storing reports, memory, or Telegram messages;
+- restores normal system power behavior when a Telegram session stops.
 
-## Artifact e memoria
+## Artifacts and memory
 
-Per default gli artifact sono salvati fuori dalla repo:
+Artifacts and memory live outside project repositories by default:
 
 ```yaml
 artifacts:
@@ -164,13 +160,16 @@ memory:
   root_dir: "~/.devboss/memory"
 ```
 
-Se imposti path relativi alla repo, aggiungili al `.gitignore`.
-
-## Test
+## Verification
 
 ```powershell
 python -m pytest
 ```
 
-La suite copre CLI, orchestratore, Telegram, safety, memoria, Ollama e casi E2E
-con agenti fake.
+The suite covers orchestration, CLI behavior, Telegram, safety boundaries, memory, learning, Ollama integration, workspace operations, and end-to-end runs with fake agents.
+
+## Project status
+
+BotBoss is an experimental local orchestration platform for supervised development workflows. It is not a substitute for code review, isolated execution, backups, or least-privilege credentials.
+
+If you are building agents that should be observable and accountable, not merely autonomous, star the repository and explore the orchestration layer.

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+  <title id="title">BotBoss</title>
+  <desc id="desc">A glowing network of software agents connected to a terminal control plane.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090b"/>
+      <stop offset=".55" stop-color="#2e1065"/>
+      <stop offset="1" stop-color="#4c0519"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>
+  <rect width="1280" height="480" rx="28" fill="url(#bg)"/>
+  <circle cx="1180" cy="30" r="240" fill="#fb7185" opacity=".08"/>
+  <g transform="translate(74 102)">
+    <rect width="90" height="8" rx="4" fill="url(#accent)"/>
+    <text y="82" fill="#fafafa" font-family="Inter,Segoe UI,sans-serif" font-size="64" font-weight="800">BotBoss</text>
+    <text y="130" fill="#e9d5ff" font-family="Inter,Segoe UI,sans-serif" font-size="24">Your local multi-agent control plane.</text>
+    <text y="194" fill="#a1a1aa" font-family="Inter,Segoe UI,sans-serif" font-size="17">PLAN • IMPLEMENT • TEST • REVIEW</text>
+  </g>
+  <g transform="translate(740 62)" filter="url(#shadow)">
+    <rect x="64" y="40" width="408" height="306" rx="24" fill="#11111b" stroke="#6d28d9"/>
+    <circle cx="94" cy="68" r="6" fill="#fb7185"/>
+    <circle cx="116" cy="68" r="6" fill="#fbbf24"/>
+    <circle cx="138" cy="68" r="6" fill="#4ade80"/>
+    <text x="94" y="112" fill="#c4b5fd" font-family="Consolas,monospace" font-size="14">&gt; devboss run "ship the feature"</text>
+    <text x="94" y="150" fill="#71717a" font-family="Consolas,monospace" font-size="13">planner       ✓ task decomposed</text>
+    <text x="94" y="180" fill="#a78bfa" font-family="Consolas,monospace" font-size="13">implementer   ● working</text>
+    <text x="94" y="210" fill="#71717a" font-family="Consolas,monospace" font-size="13">tester        ○ waiting</text>
+    <text x="94" y="240" fill="#71717a" font-family="Consolas,monospace" font-size="13">reviewer      ○ waiting</text>
+    <rect x="94" y="276" width="330" height="10" rx="5" fill="#27272a"/>
+    <rect x="94" y="276" width="188" height="10" rx="5" fill="url(#accent)"/>
+    <g stroke="#c084fc" stroke-width="2" opacity=".8">
+      <path d="M64 140L10 102M64 208L8 228M472 132L526 92M472 242L530 276"/>
+    </g>
+    <g fill="#4c1d95" stroke="#c084fc" stroke-width="2" filter="url(#glow)">
+      <circle cx="10" cy="102" r="20"/>
+      <circle cx="8" cy="228" r="20"/>
+      <circle cx="526" cy="92" r="20"/>
+      <circle cx="530" cy="276" r="20"/>
+    </g>
+  </g>
+</svg>
