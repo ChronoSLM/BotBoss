@@ -1,0 +1,122 @@
+workspace:
+  root_dir: "C:/path/to/your/workspace"
+  allow_create_project: true
+  require_git_repo: true
+  project_scan_depth: 1
+  ignore_dirs:
+    - "node_modules"
+    - ".git"
+    - ".devboss"
+    - ".venv"
+    - "dist"
+    - "build"
+
+llm:
+  enabled: true
+  use_local_agent: true
+  planner_model: "gpt-4o"
+  reviewer_model: "claude-3-5-sonnet-20241022"
+  voice_transcription_model: "whisper-1"
+
+antigravity:
+  command_template: "antigravity run --prompt-file {prompt_file}"
+
+codex:
+  command_template: "codex exec --ask-for-approval never --sandbox read-only -"
+  pass_prompt_via_stdin: true
+ollama:
+  enabled: true
+  base_url: "http://localhost:11434"
+  timeout_seconds: 180
+  models:
+    planner: "qwen2.5-coder:latest"
+    lightweight_review: "qwen3-coder:30b"
+    fast_summary: "llama3:latest"
+    vision: "qwen2.5vl:7b"
+    heavy_coder: "qwen3-coder-next:latest"
+  roles:
+    planner: true
+    lightweight_review: true
+    lesson_extraction: true
+    vision_analysis: false
+    heavy_review: false
+
+checks:
+  commands:
+    - "npm run lint"
+    - "npm run build"
+  continue_on_failure: false
+
+artifacts:
+  # Se configuri un path relativo (es. "runs/"),
+  # ricordati di aggiungerlo al tuo .gitignore!
+  root_dir: "~/.devboss/artifacts"
+
+memory:
+  enabled: true
+  # Se configuri un path relativo alla repo (es. ".devboss/memory"),
+  # assicurati di aggiungerlo manualmente al tuo .gitignore!
+  root_dir: "~/.devboss/memory"
+  load_global_memory: true
+  load_project_memory: true
+  write_run_summary: true
+  max_memory_chars: 12000
+  max_project_memory_chars: 6000
+  redact_sensitive_content: true
+
+safety:
+  max_cycles: 2
+  max_changed_files: 12
+  protected_paths:
+    - ".env"
+    - ".env.local"
+    - ".env.production"
+    - "secrets"
+    - "credentials"
+    - "node_modules"
+    - ".git"
+  forbidden_commands:
+    - "rm -rf"
+    - "git push --force"
+    - "git reset --hard"
+    - "vercel --prod"
+    - "firebase deploy"
+    - "npm publish"
+
+learning:
+  enabled: true
+  root_dir: "~/.devboss/learning"
+  write_run_records: true
+  extract_lessons_after_run: true
+  use_lessons_in_prompts: true
+  require_approval_for_prompt_updates: true
+  max_lessons_in_prompt: 8
+  min_repeated_failures_for_rule_proposal: 2
+
+report:
+  output_format: "markdown"
+
+telegram:
+  enabled: false
+  # Local-only config.yaml may set bot_token directly.
+  # Do not commit real Telegram tokens.
+  bot_token: null
+  bot_token_env: "DEVBOSS_TELEGRAM_BOT_TOKEN"
+  # URL esposto per aprire il terminale in overlay su Telegram, es. https://my-tunnel.ngrok-free.app
+  webapp_url: null
+  allowed_chat_ids: []
+  allow_first_chat_auth: false
+  state_path: "~/.devboss/telegram_state.json"
+  polling_timeout_seconds: 30
+  require_approval_for_run: true
+  max_task_chars: 4000
+  # Set webhook_url (e.g. "https://my-domain.com") to use webhooks instead of long-polling
+  webhook_url: null
+  webhook_path: "/api/telegram/webhook"
+
+github:
+  enabled: false
+  # Set your GitHub Personal Access Token to allow Devboss to comment on PRs
+  token: null
+  token_env: "GITHUB_TOKEN"
+  webhook_secret: null

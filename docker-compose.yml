@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  devboss:
+    build: .
+    container_name: devboss_agent
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount a local devboss data directory to persist artifacts and memory
+      - ./devboss_data:/root/.devboss
+      # Mount your local codebase workspace so Devboss can access the projects
+      - /path/to/your/workspace:/workspace
+    environment:
+      # Pass required tokens
+      - DEVBOSS_TELEGRAM_BOT_TOKEN=${DEVBOSS_TELEGRAM_BOT_TOKEN:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    restart: unless-stopped
